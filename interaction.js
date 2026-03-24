@@ -2,11 +2,43 @@
 // La création d'un Dnd requière un canvas et un interacteur.
 // L'interacteur viendra dans un second temps donc ne vous en souciez pas au départ.
 function DnD(canvas, interactor) {
-	// Définir ici les attributs de la 'classe'
+	this.initX = 0;
+	this.initY = 0;
+	this.finalX = 0;
+	this.finalY = 0;
+	this.pressed = false;
 
-	// Developper les 3 fonctions gérant les événements
+	this.onMouseDown = function(evt) {
+		var pos = getMousePosition(canvas, evt);
+		this.pressed = true;
+		this.initX = pos.x;
+		this.initY = pos.y;
+		console.log("mousedown:", pos.x, pos.y);
+		if (interactor) interactor.onInteractionStart(this);
+	}.bind(this);
 
-	// Associer les fonctions précédentes aux évènements du canvas.
+	this.onMouseMove = function(evt) {
+		if (!this.pressed) return;
+		var pos = getMousePosition(canvas, evt);
+		this.finalX = pos.x;
+		this.finalY = pos.y;
+		console.log("mousemove:", pos.x, pos.y);
+		if (interactor) interactor.onInteractionUpdate(this);
+	}.bind(this);
+
+	this.onMouseUp = function(evt) {
+		if (!this.pressed) return;
+		var pos = getMousePosition(canvas, evt);
+		this.pressed = false;
+		this.finalX = pos.x;
+		this.finalY = pos.y;
+		console.log("mouseup:", pos.x, pos.y);
+		if (interactor) interactor.onInteractionEnd(this);
+	}.bind(this);
+
+	canvas.addEventListener('mousedown', this.onMouseDown, false);
+	canvas.addEventListener('mousemove', this.onMouseMove, false);
+	canvas.addEventListener('mouseup', this.onMouseUp, false);
 };
 
 
@@ -18,6 +50,3 @@ function getMousePosition(canvas, evt) {
     y: evt.clientY - rect.top
   };
 };
-
-
-
